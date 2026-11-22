@@ -12,8 +12,10 @@ import RevealOnScroll from "@/components/ui/RevealOnScroll";
 import { WebGLShader } from "@/components/ui/web-gl-shader";
 import { projects, workSectionData, type Project } from "@/data/work";
 
-const DISPLAY_COUNT = 5;
-const displayProjects = projects.slice(0, DISPLAY_COUNT);
+const DISPLAY_COUNT = 4;
+const displayProjects = projects
+  .filter((project) => project.id !== "kruly-registration")
+  .slice(0, DISPLAY_COUNT);
 
 // ─── Project card with per-item entrance animation ───────────────────────────
 

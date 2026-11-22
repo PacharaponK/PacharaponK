@@ -1,0 +1,182 @@
+.bottomPlants {
+  position: absolute;
+  width: 76px;
+  height: 64px;
+  pointer-events: none;
+  right: 10px;
+  bottom: 0;
+  scale: 0.65;
+  overflow: hidden;
+  transform-origin: right bottom;
+}
+
+.topGrass {
+  position: absolute;
+  inset-inline: 12px;
+  bottom: calc(100% - 1px);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  height: 36px;
+  pointer-events: none;
+  --grass-size: 0.72;
+}
+
+.grassTuft {
+  position: relative;
+  --blade-height: 27px;
+  --blade-lean: -8deg;
+  --sprout-delay: 0;
+}
+
+.grassTuft::before,
+.grassTuft::after,
+.grassTuft > span {
+  position: absolute;
+  bottom: 0;
+  left: 46%;
+  width: 4px;
+  height: calc(var(--blade-height) * var(--grass-size));
+  content: "";
+  rotate: var(--blade-lean);
+  transform: scaleY(clamp(0.025, calc((var(--learning-growth, 1) - var(--sprout-delay)) * 1.18), 1));
+  transform-origin: center bottom;
+  border-radius: 100% 0 25% 0;
+  background: linear-gradient(to top, #55775d, #90aa91);
+}
+
+.grassTuft::before {
+  left: 28%;
+  height: calc((var(--blade-height) - 5px) * var(--grass-size));
+  rotate: -34deg;
+  background: #73957a;
+}
+
+.grassTuft::after {
+  left: 64%;
+  height: calc((var(--blade-height) - 9px) * var(--grass-size));
+  rotate: 36deg;
+  background: #81a085;
+}
+
+.grassTuft:nth-child(3n + 2) { --blade-height: 35px; --blade-lean: 12deg; --sprout-delay: 0.08; }
+.grassTuft:nth-child(3n) { --blade-height: 21px; --blade-lean: 19deg; --sprout-delay: 0.14; }
+.grassTuft:nth-child(5n + 1) { --blade-height: 30px; --blade-lean: -19deg; }
+.grassTuft:nth-child(n + 13) { display: none; }
+
+.grassTuft:nth-child(6n + 3) > span,
+.grassTuft:nth-child(6n + 6) > span {
+  --bloom: #d9ba6d;
+  width: 2px;
+  height: calc(28px * var(--grass-size));
+  rotate: -7deg;
+}
+
+.grassTuft:nth-child(6n + 6) > span {
+  --bloom: #aa95c0;
+  rotate: 9deg;
+}
+
+.grassTuft:nth-child(6n + 3) > span::before,
+.grassTuft:nth-child(6n + 6) > span::before {
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  content: "";
+  border-radius: 50%;
+  background: #f5e4b2;
+  box-shadow: 0 -6px var(--bloom), 6px 0 var(--bloom), 0 6px var(--bloom), -6px 0 var(--bloom);
+  opacity: clamp(0, calc((var(--learning-growth, 1) - 0.52) * 3), 1);
+}
+
+.grassTuft:nth-child(6n + 5) > span {
+  width: 2px;
+  height: calc(34px * var(--grass-size));
+  rotate: 4deg;
+}
+
+.grassTuft:nth-child(6n + 5) > span::before,
+.grassTuft:nth-child(6n + 5) > span::after {
+  position: absolute;
+  width: 10px;
+  height: 5px;
+  content: "";
+}
+
+.grassTuft:nth-child(6n + 5) > span::before {
+  top: 6px;
+  left: 1px;
+  rotate: -30deg;
+  transform-origin: left center;
+  border-radius: 90% 12% 90% 12%;
+  background: #63856a;
+}
+
+.grassTuft:nth-child(6n + 5) > span::after {
+  top: 13px;
+  right: 1px;
+  rotate: 30deg;
+  transform-origin: right center;
+  border-radius: 12% 90% 12% 90%;
+  background: #90aa91;
+}
+
+.shoot {
+  position: absolute;
+  bottom: -1px;
+  left: var(--root);
+  width: 2px;
+  height: var(--height);
+  rotate: var(--lean);
+  transform: scaleY(clamp(0.04, calc((var(--learning-growth, 1) - var(--delay, 0)) * 1.25), 1));
+  transform-origin: center bottom;
+  border-radius: 100% 100% 0 0;
+  background: #55775d;
+}
+
+.shoot::before,
+.shoot::after {
+  position: absolute;
+  width: var(--leaf, 11px);
+  height: 6px;
+  content: "";
+}
+
+.shoot::before {
+  top: 22%;
+  left: 1px;
+  rotate: -29deg;
+  transform-origin: left center;
+  border-radius: 90% 12% 90% 12%;
+  background: #63856a;
+}
+
+.shoot::after {
+  top: 49%;
+  right: 1px;
+  rotate: 29deg;
+  transform-origin: right center;
+  border-radius: 12% 90% 12% 90%;
+  background: #90aa91;
+}
+
+.shoot:nth-child(1) { --root: 17px; --height: 24px; --lean: -31deg; --leaf: 8px; }
+.shoot:nth-child(2) { --root: 29px; --height: 39px; --lean: -18deg; --delay: 0.05; }
+.shoot:nth-child(3) { --root: 40px; --height: 56px; --lean: -4deg; --leaf: 13px; --delay: 0.1; }
+.shoot:nth-child(4) { --root: 49px; --height: 44px; --lean: 13deg; --delay: 0.15; }
+.shoot:nth-child(5) { --root: 57px; --height: 29px; --lean: 28deg; --leaf: 8px; --delay: 0.2; }
+
+@media (min-width: 640px) {
+  .bottomPlants {
+    right: 20px;
+    scale: 1;
+  }
+
+  .topGrass { grid-template-columns: repeat(24, minmax(0, 1fr)); }
+  .grassTuft:nth-child(n + 13) { display: block; }
+}
+
+@media (min-width: 1024px) {
+  .topGrass { --grass-size: 1; }
+}

@@ -20,9 +20,12 @@ export default function Hero({ isLoaded }: HeroProps) {
   const middleRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const clotheslineRef = useRef<HTMLDivElement>(null);
+  const firstNameRef = useRef<HTMLHeadingElement>(null);
+  const lastNameRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    const media = gsap.matchMedia();
 
     const ctx = gsap.context(() => {
       // Scroll Parallax
@@ -40,7 +43,39 @@ export default function Hero({ isLoaded }: HeroProps) {
 
     }, heroRef);
 
-    return () => ctx.revert();
+    media.add({
+      desktop: "(min-width: 768px)",
+      mobile: "(max-width: 767.98px)",
+      reduceMotion: "(prefers-reduced-motion: reduce)",
+    }, ({ conditions }) => {
+      const firstName = firstNameRef.current;
+      const lastName = lastNameRef.current;
+      if (!firstName || !lastName || !heroRef.current) return;
+
+      const scroll = (end: string) => ({
+        ease: "none",
+        scrollTrigger: { trigger: heroRef.current, start: "top top", end, scrub: true },
+      });
+
+      if (conditions?.desktop && !conditions.reduceMotion) {
+        const open = "inset(-45% -5% -45% -5%)";
+        gsap.fromTo(firstName, { clipPath: open }, {
+          ...scroll("25% top"),
+          clipPath: "inset(-45% 100% -45% 0%)",
+        });
+        gsap.fromTo(lastName, { clipPath: open }, {
+          ...scroll("75% top"),
+          clipPath: "inset(-45% 0% -45% 100%)",
+        });
+      } else {
+        gsap.to([firstName, lastName], { ...scroll("75% top"), opacity: 0 });
+      }
+    });
+
+    return () => {
+      media.revert();
+      ctx.revert();
+    };
   }, []);
 
   useEffect(() => {
@@ -87,7 +122,7 @@ export default function Hero({ isLoaded }: HeroProps) {
             <Sticker type="smiley" className="hidden md:block w-16 h-16 top-[70%] right-[30%] !z-0" delay={1.5} />
           </>
         )}
-        <h1 className="font-heading font-extrabold tracking-tighter leading-[0.8] text-primary select-none cursor-default relative z-10">
+        <h1 ref={firstNameRef} className="font-heading font-extrabold tracking-tighter leading-[0.8] text-primary select-none cursor-default relative z-10 md:w-fit md:max-w-full">
           <ScrambleText
             text="PACHARAPON"
             isLoaded={isLoaded}
@@ -205,7 +240,7 @@ export default function Hero({ isLoaded }: HeroProps) {
               <Sticker type="blob" className="hidden md:block w-32 h-32 -z-10 bottom-[-20px] right-[-20px] opacity-50" delay={2.0} />
             </>
           )}
-          <h1 className="font-heading font-extrabold tracking-tighter leading-[0.8] text-primary select-none cursor-default relative z-10">
+          <h1 ref={lastNameRef} className="font-heading font-extrabold tracking-tighter leading-[0.8] text-primary select-none cursor-default relative z-10 md:w-fit md:max-w-full md:ml-auto">
             <ScrambleText
                 text="KETKAEW"
                 isLoaded={isLoaded}

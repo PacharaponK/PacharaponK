@@ -1,0 +1,26 @@
+@media (prefers-reduced-motion: no-preference) {
+  .stem::after,
+  .branch::before,
+  .branch::after {
+    --education-ink: color-mix(in srgb, var(--color-neutral-600), var(--color-neutral-400) calc(var(--education-settled, 0) * 100%));
+    background-image: linear-gradient(var(--education-ink), var(--education-ink));
+    background-repeat: no-repeat;
+  }
+
+  .stem::after {
+    background-size: 100% calc(var(--education-stem, 0) * 100%);
+  }
+
+  .branch::before {
+    background-size: 100% calc(1.5rem * var(--education-arrival, 0) + (100% - 1.5rem) * var(--education-departure, 0));
+  }
+
+  .branch::after {
+    background-size: calc(var(--education-arm, 0) * 100%) 100%;
+  }
+
+  [data-education-active] > .logo {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 40%, transparent);
+    transition: box-shadow 150ms ease-out;
+  }
+}

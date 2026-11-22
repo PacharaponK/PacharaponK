@@ -160,8 +160,41 @@ export const projects: Project[] = [
     },
   },
   {
-    id: "pick-and-pay",
+    id: "aphrodize",
     number: "05",
+    category: "CoE Project",
+    title: "Aphrodize",
+    description: "WEB APP, APPLIED ML",
+    tech: "Next.js, FastAPI, PostgreSQL, Redis, MinIO",
+    imageUrl: "/image/aphrodize/hero.webp",
+    images: [
+      "/image/aphrodize/hero.webp",
+      "/image/aphrodize/capture.webp",
+      "/image/aphrodize/image-quality.webp",
+      "/image/aphrodize/wrinkle-pipeline.webp",
+      "/image/aphrodize/architecture.webp",
+      "/image/aphrodize/human-review.webp",
+      "/image/aphrodize/brochure-overview.webp",
+    ],
+    fullDescription:
+      "เว็บต้นแบบสำหรับวิเคราะห์ริ้วรอยจากภาพใบหน้าและบันทึกพฤติกรรมสุขภาพรายวัน ระบบตรวจคุณภาพภาพก่อนส่งเข้าคิวให้ GPU worker ประมวลผลเบื้องหลัง แล้วแสดงภาพซ้อนผลวิเคราะห์แยกตามบริเวณใบหน้า",
+    features: [
+      "ตรวจคุณภาพภาพก่อนวิเคราะห์ พร้อมแจ้งให้ถ่ายใหม่เมื่อแสงไม่พอหรือภาพเบลอ",
+      "แยก GPU worker ออกจากเว็บด้วยคิว Redis/ARQ เพื่อให้ผู้ใช้ติดตามสถานะได้ระหว่างรอผล",
+      "แสดงผลทดลองจากโมเดลแบ่งบริเวณริ้วรอย (wrinkle segmentation) และเก็บภาพกับผลวิเคราะห์ใน MinIO แบบจำกัดสิทธิ์",
+      "ขอความยินยอมแยกสำหรับการวิเคราะห์ การให้ผู้ตรวจทบทวนภาพ และการนำภาพไปฝึกโมเดล",
+    ],
+    year: "2026",
+    status: "Closed",
+    documents: [
+      { label: "Presentation Slides", path: "/image/aphrodize/presentation.pdf" },
+      { label: "Brochure", path: "/image/aphrodize/brochure.pdf" },
+      { label: "Design Docs", path: "https://github.com/PacharaponK/Aphrodize" },
+    ],
+  },
+  {
+    id: "pick-and-pay",
+    number: "06",
     category: "CoE Project",
     title: "Pick and Pay",
     description: "WEBSITE, IOT, COMPUTER VISION AI",
@@ -200,7 +233,7 @@ export const projects: Project[] = [
   },
   {
     id: "cartally",
-    number: "06",
+    number: "07",
     category: "CoE Project",
     title: "CarTally",
     description: "WEBSITE, COMPUTER VISION AI",
@@ -234,7 +267,7 @@ export const projects: Project[] = [
   },
   {
     id: "bite-score",
-    number: "07",
+    number: "08",
     category: "CoE Project",
     title: "BiteScore",
     description: "WEBSITE, AI/ML",
@@ -254,7 +287,7 @@ export const projects: Project[] = [
   },
   {
     id: "psu-formhub",
-    number: "08",
+    number: "09",
     category: "PUPA TEAM",
     title: "PSU FormHub",
     description: "WEBSITE",
@@ -274,7 +307,7 @@ export const projects: Project[] = [
   },
   {
     id: "highlearnhub",
-    number: "09",
+    number: "10",
     category: "CoE Project",
     title: "HighLearnHub",
     description: "WEBSITE",

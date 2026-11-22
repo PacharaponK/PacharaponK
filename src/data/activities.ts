@@ -54,7 +54,7 @@ export const activities: Activity[] = [
     title: "CTF Boot Camp 2025",
     year: "Jul 2025",
     type: "Training",
-    description: "ได้รับรางวัลรองชนะเลิศอันดับ 2 ในการแข่งขัน Mini CTF ในนามทีม \"สายลับช่องโหว่\" เน้นทักษะด้าน Vulnerability Exploitation และ Cybersecurity Problem-solving จัดโดย NCSA ณ โรงแรม The Crystal Hat Yai วันที่ 5–6 กรกฎาคม 2568",
+    description: "ได้รับรางวัลรองชนะเลิศอันดับ 2 ในการแข่งขัน Mini CTF ในนามทีม \"สายลับช่องโหว่\" เน้นทักษะด้าน Vulnerability Exploitation และ Cybersecurity Problem-solving จัดโดย NCSA ณ โรงแรม The Crystal Hat Yai วันที่ 5–6 กรกฎาคม 2025",
     images: [
       "/image/activities/mini-ctf/1773110847829.jpg",
       "/image/activities/mini-ctf/1773110847899.jpg",

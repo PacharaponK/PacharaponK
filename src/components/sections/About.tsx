@@ -1,17 +1,66 @@
 "use client";
 
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
+import { useEffect, useRef } from "react";
 import EducationExperience from "@/components/sections/EducationExperience";
 import Sticker from "@/components/ui/Sticker";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { services, techStack } from "@/data/about";
+import styles from "./About.module.css";
 
 interface AboutProps {
   isLoaded: boolean;
 }
 
 export default function About({ isLoaded }: AboutProps) {
+  const techGroupsRef = useRef<HTMLDivElement>(null);
+  const learningLaneRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const techGroups = techGroupsRef.current;
+    if (!techGroups) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      for (const stroke of techGroups.querySelectorAll<HTMLElement>("[data-tech-stroke]")) {
+        const accent = stroke.firstElementChild;
+        gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: stroke, start: "top 72%", end: "+=80", scrub: true },
+        })
+          .to(stroke, { scaleX: 1, duration: 1 }, 0)
+          .to(accent, { opacity: 1, duration: 0.25 }, 0)
+          .to(accent, { opacity: 0, duration: 0.3 }, 0.7);
+      }
+    });
+    media.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      const lane = learningLaneRef.current;
+      const card = lane?.firstElementChild;
+      if (!lane || !(card instanceof HTMLElement)) return;
+
+      const travel = () => Math.max(0, lane.clientHeight - card.offsetHeight);
+      gsap.timeline({
+        scrollTrigger: {
+          trigger: lane,
+          start: "top 76%",
+          end: "bottom 62%",
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      })
+        .to(card, { y: travel, duration: 1, ease: "none" }, 0)
+        .fromTo(card, { "--learning-growth": () => travel() > 0 ? 0 : 1 }, {
+          "--learning-growth": 1, duration: 1, ease: "power1.inOut",
+        }, 0);
+    });
+
+    return () => media.revert();
+  }, []);
+
   return (
     <section id="about" className="border-b border-black/5 bg-white relative">
       <div className="grid grid-cols-1 lg:grid-cols-12 min-h-screen">
@@ -137,22 +186,26 @@ export default function About({ isLoaded }: AboutProps) {
         </div>
 
         {/* Right Column: Tech Stack (Scrolling) */}
-        <div className="lg:col-span-5 bg-[#FAFAFA] p-8 md:p-16 lg:p-20 flex flex-col relative min-h-screen">
+        <div className="lg:col-span-5 bg-[#FAFAFA] p-8 md:p-16 lg:p-20 relative lg:flex lg:flex-col">
           {/* Decorative Grid Background */}
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#00000008_1px,transparent_1px),linear-gradient(to_bottom,#00000008_1px,transparent_1px)] bg-[size:24px_24px]"></div>
 
-          <RevealOnScroll className="relative z-10 h-full flex flex-col justify-center">
-            <h3 className="text-sm font-mono text-gray-400 mb-12 flex items-center gap-3 uppercase tracking-widest">
+          <div className="relative z-10 lg:flex lg:flex-1 lg:flex-col">
+            <h3 id="tech-stack" className="scroll-mt-48 text-sm font-mono text-gray-400 mb-12 flex items-center gap-3 uppercase tracking-widest">
               <span className="w-2 h-2 rounded-full bg-gray-400"></span>
               ( Tech Stack )
             </h3>
 
-            <div className="space-y-12">
-              {techStack.map((group, idx) => (
-                <div key={idx} className="group">
+            <div ref={techGroupsRef} className="space-y-12">
+              {techStack.map((group) => (
+                <div key={group.category}>
                   <h4 className="font-mono text-[10px] text-gray-400 mb-6 uppercase tracking-widest flex items-center gap-4">
                     {group.category}
-                    <span className="h-px flex-1 bg-black/5 group-hover:bg-black/20 transition-colors"></span>
+                    <span aria-hidden="true" className="relative h-0.5 flex-1 overflow-hidden rounded-full bg-neutral-200">
+                      <span data-tech-stroke className="absolute inset-0 origin-left bg-neutral-400 [transform:scaleX(0)]">
+                        <span className="absolute inset-y-0 right-0 w-8 bg-linear-to-r from-transparent to-accent opacity-0" />
+                      </span>
+                    </span>
                   </h4>
                   <div className="flex flex-wrap gap-3">
                     {group.items.map((tech, i) => (
@@ -168,19 +221,33 @@ export default function About({ isLoaded }: AboutProps) {
               ))}
             </div>
 
-            <div className="mt-auto pt-12">
-              <div className="p-6 bg-white border border-black/5 rounded-2xl shadow-sm">
-                <p className="font-mono text-xs text-gray-400 mb-2">CURRENTLY LEARNING</p>
+            <div ref={learningLaneRef} className="mt-8 lg:mt-10 lg:flex-1">
+              <div className="relative rounded-2xl border border-black/5 bg-white p-6 pr-16 shadow-sm sm:pr-24 lg:shadow-md">
+                <p className="mb-2 font-mono text-xs uppercase text-secondary">Currently Learning</p>
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-bold text-xs">SK</div>
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">SK</div>
                   <div>
-                    <p className="font-bold text-sm">SKILL.md</p>
-                    <p className="text-xs text-gray-500">Advanced creative coding techniques</p>
+                    <p className="text-sm font-bold">SKILL.md</p>
+                    <p className="text-xs text-secondary">Advanced creative coding techniques</p>
                   </div>
                 </div>
+                <span aria-hidden="true">
+                  <span className={styles.topGrass}>
+                    {Array.from({ length: 24 }, (_, index) => (
+                      <span key={index} className={styles.grassTuft}><span /></span>
+                    ))}
+                  </span>
+                  <span className={styles.bottomPlants}>
+                    <span className={styles.shoot} />
+                    <span className={styles.shoot} />
+                    <span className={styles.shoot} />
+                    <span className={styles.shoot} />
+                    <span className={styles.shoot} />
+                  </span>
+                </span>
               </div>
             </div>
-          </RevealOnScroll>
+          </div>
         </div>
       </div>
     </section>
