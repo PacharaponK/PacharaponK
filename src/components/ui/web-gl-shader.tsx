@@ -66,7 +66,7 @@ export function WebGLShader({ className = "fixed top-0 left-0 w-full h-full bloc
 
     const initScene = () => {
       refs.scene = new THREE.Scene()
-      refs.renderer = new THREE.WebGLRenderer({ canvas })
+      refs.renderer = new THREE.WebGLRenderer({ canvas, powerPreference: "low-power" })
       refs.renderer.setClearColor(new THREE.Color(0x000000))
 
       refs.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, -1)
@@ -103,46 +103,79 @@ export function WebGLShader({ className = "fixed top-0 left-0 w-full h-full bloc
       refs.scene.add(refs.mesh)
     }
 
-    const animate = () => {
-      if (refs.uniforms) refs.uniforms.time.value += 0.01
+    // Render at reduced resolution and frame rate: the glow lines are soft, so
+    // half-res upscaled by CSS looks the same and costs a quarter of the pixels.
+    const RENDER_SCALE = 0.5
+    const FRAME_INTERVAL = 1000 / 30
+    const TIME_PER_SECOND = 0.6 // matches the original 0.01 per frame at 60 fps
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let lastFrame = 0
+    let isVisible = false
+
+    const render = () => {
       if (refs.renderer && refs.scene && refs.camera) {
         refs.renderer.render(refs.scene, refs.camera)
       }
+    }
+
+    const animate = (now: number) => {
       refs.animationId = requestAnimationFrame(animate)
+      // Small tolerance so a 60 Hz display renders every second frame, not every third
+      if (now - lastFrame < FRAME_INTERVAL - 4) return
+      const elapsed = lastFrame ? Math.min(now - lastFrame, 100) : 0
+      lastFrame = now
+      if (refs.uniforms) refs.uniforms.time.value += (elapsed / 1000) * TIME_PER_SECOND
+      render()
     }
 
     const handleResize = () => {
       if (!refs.renderer || !refs.uniforms) return
       const width = window.innerWidth
       const height = window.innerHeight
-      const pixelRatio = Math.min(window.devicePixelRatio, 1)
-      if (canvas.width !== Math.floor(width * pixelRatio) || canvas.height !== Math.floor(height * pixelRatio)) {
-        refs.renderer.setDrawingBufferSize(width, height, pixelRatio)
+      if (canvas.width !== Math.floor(width * RENDER_SCALE) || canvas.height !== Math.floor(height * RENDER_SCALE)) {
+        refs.renderer.setDrawingBufferSize(width, height, RENDER_SCALE)
       }
       refs.uniforms.resolution.value.set(canvas.width, canvas.height)
+      if (reduceMotion.matches) render()
     }
 
     const stop = () => {
       if (refs.animationId !== null) cancelAnimationFrame(refs.animationId)
       refs.animationId = null
+      lastFrame = 0
       window.removeEventListener("resize", handleResize)
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) {
-        stop()
-      } else if (refs.animationId === null) {
-        if (!refs.renderer) initScene()
-        handleResize()
-        window.addEventListener("resize", handleResize)
-        refs.animationId = requestAnimationFrame(animate)
+    const start = () => {
+      if (refs.animationId !== null) return
+      if (!refs.renderer) initScene()
+      handleResize()
+      window.addEventListener("resize", handleResize)
+      if (reduceMotion.matches) {
+        render()
+        return
       }
+      refs.animationId = requestAnimationFrame(animate)
+    }
+
+    const sync = () => {
+      stop()
+      if (isVisible && !document.hidden) start()
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting
+      sync()
     })
     observer.observe(section)
+    document.addEventListener("visibilitychange", sync)
+    reduceMotion.addEventListener("change", sync)
 
     return () => {
       observer.disconnect()
       observer.takeRecords()
+      document.removeEventListener("visibilitychange", sync)
+      reduceMotion.removeEventListener("change", sync)
       stop()
       if (refs.mesh) {
         refs.scene?.remove(refs.mesh)

@@ -26,7 +26,8 @@ export default function ScrollingTextCarousel({
               ref={(el) => { rowsRef.current[index] = el; }}
               className={`text-xl sm:text-3xl md:text-5xl lg:text-6xl font-serif font-bold italic tracking-tight whitespace-nowrap will-change-transform ${row.style}`}
             >
-              <span className="px-4">{row.text}</span>
+              {/* Tripled so the scroll-driven slide never runs out of text */}
+              {`${row.text} ${row.text} ${row.text}`}
             </div>
           </div>
         ))}

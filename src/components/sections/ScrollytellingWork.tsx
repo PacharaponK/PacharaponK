@@ -155,9 +155,9 @@ function StickyImage({
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeProject}
-                initial={{ opacity: 0, scale: 1.02, filter: "blur(4px)" }}
-                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                exit={{ opacity: 0, scale: 0.98, filter: "blur(4px)" }}
+                initial={{ opacity: 0, scale: 1.02 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
                 transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                 className="absolute inset-0 bg-gradient-to-br from-black/20 to-black/10 flex items-center justify-center p-2 group"
               >
@@ -166,6 +166,7 @@ function StickyImage({
                     src={active.imageUrl}
                     alt={active.title}
                     fill
+                    sizes="(min-width: 1600px) 672px, 45vw"
                     className="object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.1)] transition-transform duration-700 group-hover:scale-[1.02]"
                     priority
                   />
@@ -242,6 +243,7 @@ function StickyImage({
               src={active.imageUrl}
               alt={active.title}
               fill
+              sizes="(max-width: 432px) 100vw, 384px"
               className="object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]"
             />
           </div>

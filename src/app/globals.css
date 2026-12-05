@@ -234,10 +234,8 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
-  body:has(.portfolio-cursor[data-active]):not(:has(:where(
-    #preloader, input, select, textarea, [contenteditable]:not([contenteditable="false"]),
-    .cursor-zoom-in, .cursor-zoom-out
-  ):hover)) {
+  /* CustomCursor toggles these classes; see src/components/ui/CustomCursor.tsx */
+  html.custom-cursor:not(.native-cursor) body {
     &,
     & *,
     & *::before,
@@ -345,7 +343,7 @@ body {
     clip-path: polygon(2px 3px, 14px 11px, 9px 13px, 12px 20px, 10px 21px, 7px 13px, 3px 17px);
   }
 
-  body:has(:where(.hover-trigger, a[href], button, [role="button"], .cursor-pointer):hover:not(:disabled, [aria-disabled="true"])) .portfolio-cursor::after {
+  .portfolio-cursor[data-hover]::after {
     background: var(--color-accent);
   }
 
@@ -365,8 +363,10 @@ body {
     pointer-events: none;
     z-index: var(--z-noise);
     opacity: 0.05;
-    background: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
-    filter: invert(1);
+    background: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/%3E%3CfeColorMatrix color-interpolation-filters="sRGB" values="-1 0 0 0 1 0 -1 0 0 1 0 0 -1 0 1 0 0 0 1 0"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+    /* Inverted inside the SVG above (feColorMatrix) instead of a CSS filter, and
+       kept on its own compositor layer so scrolling never repaints it. */
+    transform: translateZ(0);
   }
 
   /* Project Item Hover Effect */
@@ -380,15 +380,15 @@ body {
     position: fixed;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
     width: 600px;
     height: 600px;
+    margin: -300px 0 0 -300px;
     background: radial-gradient(circle, rgb(37 99 235 / 0.08) 0%, rgb(255 255 255 / 0) 70%);
     z-index: -1;
     pointer-events: none;
-    transition: 
-      left var(--duration-800) var(--ease-smooth),
-      top var(--duration-800) var(--ease-smooth);
+    /* GradientBlob sets transform; animating it (not left/top) avoids layout */
+    will-change: transform;
+    transition: transform var(--duration-800) var(--ease-smooth);
   }
 
   /* Hide scrollbar for carousels */
