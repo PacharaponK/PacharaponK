@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, memo, useState, useCallback, useEffect } from "react";
+import { useMemo, memo, useState, useCallback } from "react";
 import AnimatedText from "@/components/ui/AnimatedText";
 import Sticker from "@/components/ui/Sticker";
 import MagneticButton from "@/components/ui/MagneticButton";
@@ -42,20 +42,19 @@ const CertificationCard = memo(({
     <div
       className={`${sizeClass} relative group overflow-hidden rounded-2xl bg-gray-100 cursor-pointer`}
       style={{ animationDelay: `${index * 60}ms` }}
-      onClick={() => onImageClick?.(cert.image)}
     >
       {/* Image */}
       <Image
         src={cert.image}
         alt={cert.title}
         fill
-        sizes="(max-width: 768px) 50vw, 33vw"
+        sizes={index < 2 ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 768px) 33vw, 50vw"}
         className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
         priority={index < 4}
       />
 
       {/* Gradient overlay — always visible at bottom for readability */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-90 transition-opacity duration-500" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-85 group-hover:opacity-100 transition-opacity duration-500" />
 
       {/* Category badge */}
       <div className="absolute top-3 left-3 z-10">
@@ -89,6 +88,12 @@ const CertificationCard = memo(({
           </span>
         </div>
       </div>
+      <button
+        type="button"
+        aria-label={`View ${cert.title}`}
+        onClick={() => onImageClick?.(cert.image)}
+        className="absolute inset-0 z-20 cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+      />
     </div>
   );
 });
@@ -124,14 +129,13 @@ export default function CertificationGallery({
   const canCollapse = visibleCount > INITIAL_COUNT;
   const remaining = filteredCertifications.length - visibleCount;
 
-  // Reset visible count when category changes
-  useEffect(() => {
-    setVisibleCount(INITIAL_COUNT);
-  }, [activeCategory]);
+  const isPair = filteredCertifications.length === 2;
 
   const handleCategoryChange = useCallback((cat: string) => {
+    if (cat === activeCategory) return;
     setActiveCategory(cat);
-  }, []);
+    setVisibleCount(INITIAL_COUNT);
+  }, [activeCategory]);
 
   const handleShowMore = useCallback(() => {
     setIsLoading(true);
@@ -139,7 +143,7 @@ export default function CertificationGallery({
       setVisibleCount((prev) => Math.min(prev + ITEMS_PER_PAGE, filteredCertifications.length));
       setIsLoading(false);
     }, 300);
-  }, [filteredCertifications.length]);
+  }, [filteredCertifications.length, ITEMS_PER_PAGE]);
 
   const handleShowLess = useCallback(() => {
     setVisibleCount(INITIAL_COUNT);
@@ -148,7 +152,7 @@ export default function CertificationGallery({
   const stickers = useMemo(
     () => (
       <>
-        <Sticker type="star" className="w-12 h-12 top-20 right-[10%] opacity-80" delay={0.5} />
+        <Sticker type="star" className="hidden sm:block w-12 h-12 top-20 right-[10%] opacity-80" delay={0.5} />
         <Sticker type="sparkle" className="w-8 h-8 bottom-32 left-[5%] opacity-60" delay={1.2} />
         <Sticker type="blob" className="w-64 h-64 -bottom-32 -right-32 opacity-20 rotate-45" delay={2.0} />
       </>
@@ -167,8 +171,8 @@ export default function CertificationGallery({
       {stickers}
 
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-end mb-12 relative z-10">
-        <div className="mb-6 md:mb-0">
+      <div className="flex flex-wrap justify-between items-end gap-6 mb-12 relative z-10">
+        <div>
           <h2 className="font-heading text-3xl sm:text-4xl md:text-6xl font-bold tracking-tighter text-primary flex items-start gap-2">
             <AnimatedText animation="words" trigger="scroll" stagger={0.08}>
               CERTIFICATIONS
@@ -183,21 +187,22 @@ export default function CertificationGallery({
             trigger="scroll"
             className="font-thai text-gray-500 mt-2 text-sm max-w-md"
           >
-            ใบรับรองความสามารถและทักษะทางวิชาชีพที่ได้รับการรับรอง
+            ใบรับรองทักษะวิชาชีพและเกียรติบัตรจากการแข่งขัน
           </AnimatedText>
         </div>
 
         {/* Category Filter */}
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap gap-2">
           {categories.map((cat) => {
             const Icon = cat.icon;
             const isActive = activeCategory === cat.name;
             return (
               <MagneticButton
                 key={cat.name}
+                aria-pressed={isActive}
                 onClick={() => handleCategoryChange(cat.name)}
                 className={`
-                  px-5 py-2.5 rounded-full text-xs font-mono flex items-center gap-2 transition-all duration-300 border
+                  px-3 sm:px-5 py-2.5 rounded-full text-xs font-mono flex items-center gap-2 transition-all duration-300 border
                   ${isActive
                     ? "bg-black text-white border-black shadow-lg scale-105"
                     : "bg-white/50 text-gray-500 border-transparent hover:bg-white hover:border-black/10 hover:text-black"
@@ -213,18 +218,22 @@ export default function CertificationGallery({
       </div>
 
       {/* Masonry / Bento Grid */}
-      <div className="relative z-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 auto-rows-[160px] md:auto-rows-[200px] grid-flow-dense gap-3 md:gap-4">
+      <div className={`relative z-10 grid gap-3 md:gap-4 ${isPair
+        ? "grid-cols-1 md:grid-cols-2"
+        : "grid-cols-2 md:grid-cols-3 lg:grid-cols-4 auto-rows-[160px] md:auto-rows-[200px] grid-flow-dense"}`}>
         {visibleCertifications.map((cert, i) => {
           // For small filtered lists, fall back to uniform sizing
-          const sizeClass = filteredCertifications.length > 4
-            ? BENTO_SIZES[i % BENTO_SIZES.length]
-            : "col-span-1 row-span-2";
+          const sizeClass = isPair
+            ? "aspect-[4/3]"
+            : filteredCertifications.length > 4
+              ? BENTO_SIZES[i % BENTO_SIZES.length]
+              : "col-span-1 row-span-2";
 
           return (
             <CertificationCard
               key={cert.id}
               cert={cert}
-              sizeClass={sizeClass}
+              sizeClass={cert.category === "Competition" && !isPair ? `${sizeClass} max-md:col-span-2 max-md:row-span-2` : sizeClass}
               onImageClick={onImageClick}
               index={i}
             />

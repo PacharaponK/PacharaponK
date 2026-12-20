@@ -1,6 +1,30 @@
-import { Cloud, Code, Shield, Award } from "lucide-react";
+import { Cloud, Code, Shield, Award, Trophy } from "lucide-react";
 
 export const certifications = [
+  // Competition Certificates
+  {
+    id: 18,
+    title: "JUMP Thailand — Southern Bootcamp Winner",
+    issuer: "AIS Academy",
+    date: "18 Jul 2026",
+    image: "/image/jump-cert/southern-bootcamp.webp",
+    link: "#",
+    category: "Competition",
+    icon: Trophy,
+    color: "from-lime-700 to-emerald-700",
+  },
+  {
+    id: 19,
+    title: "JUMP Thailand — Top 30 Semifinalist",
+    issuer: "AIS Academy",
+    date: "18 Aug 2026",
+    image: "/image/jump-cert/semifinal.webp",
+    link: "#",
+    category: "Competition",
+    icon: Trophy,
+    color: "from-lime-700 to-emerald-700",
+  },
+
   // Cloud Certifications
   {
     id: 1,
@@ -199,6 +223,7 @@ export const certifications = [
 
 export const categories = [
   { name: "All", icon: Award },
+  { name: "Competition", icon: Trophy },
   { name: "Developer", icon: Code },
   { name: "Cloud", icon: Cloud },
   { name: "Security", icon: Shield },

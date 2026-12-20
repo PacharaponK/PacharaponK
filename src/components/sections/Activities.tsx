@@ -16,6 +16,7 @@ const BADGE_GRADIENT: Record<Activity["type"], string> = {
 
 const ActivityCard = memo(({ activity, index }: { activity: Activity; index: number }) => {
   const Icon = activity.icon;
+  const featured = index < 2;
   const [activeImg, setActiveImg] = useState(0);
   const hasImages  = !!activity.images?.length;
   const photoCount = activity.images?.length ?? 0;
@@ -44,15 +45,18 @@ const ActivityCard = memo(({ activity, index }: { activity: Activity; index: num
   }, [photoCount]);
 
   return (
-    <RevealOnScroll delay={index * 0.12}>
+    <RevealOnScroll
+      delay={index * 0.12}
+      className={featured ? "sm:max-lg:first:col-span-2 lg:col-span-3" : "lg:col-span-2"}
+    >
       <div
-        className="group flex flex-col"
+        className={`group grid grid-cols-1 gap-x-6 lg:h-full lg:grid-rows-[auto_auto_1fr] ${index === 0 ? "sm:max-lg:grid-cols-2" : ""}`}
         onMouseEnter={() => { paused.current = true; }}
         onMouseLeave={() => { paused.current = false; }}
       >
 
         {/* ── Image ── */}
-        <div className="relative overflow-hidden rounded-2xl aspect-[4/3] bg-gray-100">
+        <div className="relative overflow-hidden rounded-2xl aspect-[3/2] bg-gray-100">
           {hasImages ? (
             <>
               {activity.images!.map((src, i) => (
@@ -61,7 +65,7 @@ const ActivityCard = memo(({ activity, index }: { activity: Activity; index: num
                   src={src}
                   alt={`${activity.title} — photo ${i + 1}`}
                   fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  sizes={featured ? "(min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
                   quality={90}
                   className={`object-cover transition-opacity duration-500 ${
                     i === activeImg ? "opacity-100" : "opacity-0"
@@ -131,7 +135,7 @@ const ActivityCard = memo(({ activity, index }: { activity: Activity; index: num
 
         {/* ── Thumbnail strip ── */}
         {photoCount > 1 && (
-          <div className="flex aspect-[5/1] gap-2 mt-3">
+          <div className="flex w-full aspect-[5/1] max-h-24 gap-2 mt-3">
             {activity.images!.map((src, i) => (
               <button
                 key={i}
@@ -144,25 +148,25 @@ const ActivityCard = memo(({ activity, index }: { activity: Activity; index: num
                     : "opacity-40 hover:opacity-70"
                 }`}
               >
-                <Image src={src} alt="" fill sizes="80px" className="object-cover" />
+                <Image src={src} alt="" fill sizes="(min-width: 640px) 16vw, 33vw" className="object-cover" />
               </button>
             ))}
           </div>
         )}
 
         {/* ── Text ── */}
-        <div className="mt-4 flex flex-col gap-2">
+        <div className={`mt-4 flex flex-col gap-2 ${index === 0 ? "sm:max-lg:col-start-2 sm:max-lg:row-start-1 sm:max-lg:row-span-2 sm:max-lg:mt-0 sm:max-lg:justify-center" : ""}`}>
           <div className="flex items-center gap-2">
             <span className="shrink-0 font-mono text-[10px] text-gray-400 uppercase tracking-widest">{activity.year}</span>
             <span className="w-1 h-1 rounded-full bg-black/20 flex-shrink-0" />
             <span className="font-mono text-[10px] text-gray-400 uppercase tracking-widest truncate">{activity.organizer}</span>
           </div>
 
-          <h3 className="font-heading font-bold text-primary text-xl leading-snug tracking-tight group-hover:text-accent transition-colors duration-300">
+          <h3 className={`font-heading font-bold text-primary text-xl leading-snug tracking-tight group-hover:text-accent transition-colors duration-300 ${featured ? "lg:text-2xl" : ""}`}>
             {activity.title}
           </h3>
 
-          <p className="font-thai text-gray-500 text-sm leading-relaxed line-clamp-3">
+          <p className="font-thai text-gray-500 text-sm leading-relaxed lg:grow">
             {activity.description}
           </p>
 
@@ -217,7 +221,7 @@ export default function Activities() {
       {stickers}
 
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-end mb-12 relative z-10">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 relative z-10">
         <div className="mb-6 md:mb-0">
           <p className="text-sm font-mono text-gray-400 mb-4 flex items-center gap-3 uppercase tracking-widest">
             <span className="w-2 h-2 rounded-full bg-accent" />
@@ -249,7 +253,7 @@ export default function Activities() {
       </div>
 
       {/* Cards */}
-      <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12">
+      <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-x-8 gap-y-12">
         {activities.toReversed().map((activity, index) => (
           <ActivityCard key={activity.id} activity={activity} index={index} />
         ))}
