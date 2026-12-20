@@ -11,6 +11,7 @@ import { activities, type Activity } from "@/data/activities";
 const BADGE_GRADIENT: Record<Activity["type"], string> = {
   Competition: "from-blue-500 to-indigo-600",
   Training:    "from-amber-500 to-orange-500",
+  Award:       "from-amber-700 to-yellow-700",
 };
 
 const ActivityCard = memo(({ activity, index }: { activity: Activity; index: number }) => {
@@ -98,12 +99,14 @@ const ActivityCard = memo(({ activity, index }: { activity: Activity; index: num
             <>
               <button
                 onClick={prev}
+                aria-label={`Previous photo of ${activity.title}`}
                 className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm text-white flex items-center justify-center transition-all duration-200 opacity-0 group-hover:opacity-100 z-10"
               >
                 <ChevronLeft size={16} />
               </button>
               <button
                 onClick={next}
+                aria-label={`Next photo of ${activity.title}`}
                 className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm text-white flex items-center justify-center transition-all duration-200 opacity-0 group-hover:opacity-100 z-10"
               >
                 <ChevronRight size={16} />
@@ -128,12 +131,14 @@ const ActivityCard = memo(({ activity, index }: { activity: Activity; index: num
 
         {/* ── Thumbnail strip ── */}
         {photoCount > 1 && (
-          <div className="flex gap-2 mt-3">
+          <div className="flex aspect-[5/1] gap-2 mt-3">
             {activity.images!.map((src, i) => (
               <button
                 key={i}
                 onClick={() => setActiveImg(i)}
-                className={`relative flex-1 aspect-[3/2] rounded-lg overflow-hidden transition-all duration-200 ${
+                aria-label={`Show photo ${i + 1} of ${activity.title}`}
+                aria-pressed={i === activeImg}
+                className={`relative flex-1 rounded-lg overflow-hidden transition-all duration-200 ${
                   i === activeImg
                     ? "ring-2 ring-accent ring-offset-1 opacity-100"
                     : "opacity-40 hover:opacity-70"
@@ -148,7 +153,7 @@ const ActivityCard = memo(({ activity, index }: { activity: Activity; index: num
         {/* ── Text ── */}
         <div className="mt-4 flex flex-col gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] text-gray-400 uppercase tracking-widest">{activity.year}</span>
+            <span className="shrink-0 font-mono text-[10px] text-gray-400 uppercase tracking-widest">{activity.year}</span>
             <span className="w-1 h-1 rounded-full bg-black/20 flex-shrink-0" />
             <span className="font-mono text-[10px] text-gray-400 uppercase tracking-widest truncate">{activity.organizer}</span>
           </div>
@@ -157,7 +162,7 @@ const ActivityCard = memo(({ activity, index }: { activity: Activity; index: num
             {activity.title}
           </h3>
 
-          <p className="font-thai text-gray-500 text-sm leading-relaxed line-clamp-2">
+          <p className="font-thai text-gray-500 text-sm leading-relaxed line-clamp-3">
             {activity.description}
           </p>
 
@@ -233,19 +238,19 @@ export default function Activities() {
             trigger="scroll"
             className="font-thai text-gray-500 mt-2 text-sm max-w-md"
           >
-            การแข่งขันและการอบรมที่ฉันเคยเข้าร่วม
+            การแข่งขัน การอบรม และรางวัลที่ได้รับ
           </AnimatedText>
         </div>
 
         {/* Year range */}
         <div className="font-mono text-xs text-gray-400 border border-black/10 rounded-full px-5 py-2 bg-white/60 backdrop-blur-sm">
-          2024 — 2025
+          2024 — 2026
         </div>
       </div>
 
       {/* Cards */}
       <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12">
-        {activities.map((activity, index) => (
+        {activities.toReversed().map((activity, index) => (
           <ActivityCard key={activity.id} activity={activity} index={index} />
         ))}
       </div>

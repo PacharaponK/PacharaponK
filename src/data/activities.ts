@@ -1,10 +1,10 @@
-import { Trophy, Code2, Zap, type LucideIcon } from "lucide-react";
+import { Trophy, Code2, Medal, Zap, type LucideIcon } from "lucide-react";
 
 export interface Activity {
   id: number;
   title: string;
   year: string;
-  type: "Competition" | "Training";
+  type: "Competition" | "Training" | "Award";
   description: string;
   images?: string[];
   result?: string;
@@ -65,5 +65,40 @@ export const activities: Activity[] = [
     tags: ["CTF", "Cybersecurity", "Vulnerability Exploitation", "Forensics"],
     gradient: "from-orange-500 to-red-600",
     icon: Zap,
+  },
+  {
+    id: 4,
+    title: "JUMP THAILAND Hackathon 2026",
+    year: "Jul–Aug 2026",
+    type: "Competition",
+    description: "ทีม JokeMoo คว้ารางวัลชนะเลิศในรอบบูตแคมป์ภาคใต้ที่ ม.อ. หาดใหญ่ และผ่านเข้ารอบรองชนะเลิศ 30 ทีมสุดท้าย",
+    images: [
+      "/image/activities/jump-thailand/first-prize.webp",
+      "/image/activities/jump-thailand/pitch.webp",
+      "/image/activities/jump-thailand/workshop.webp",
+      "/image/activities/jump-thailand/bootcamp.webp",
+    ],
+    result: "1st Prize · Southern Regional Bootcamp",
+    organizer: "AIS Academy",
+    tags: ["Hackathon", "Pitching", "Top 30 Semifinalist"],
+    gradient: "from-lime-500 to-emerald-600",
+    icon: Trophy,
+  },
+  {
+    id: 5,
+    title: "EIT Academic Excellence Medal 2026",
+    year: "Nov 2026",
+    type: "Award",
+    description: "ได้รับเหรียญรางวัลเรียนดีจาก วสท. ด้วยผลการเรียนอันดับ 1 ของคณะวิศวกรรมศาสตร์ มหาวิทยาลัยสงขลานครินทร์",
+    images: [
+      "/image/activities/eit-medal/ceremony.webp",
+      "/image/activities/eit-medal/medals.webp",
+      "/image/activities/eit-medal/recipients.webp",
+    ],
+    result: "Ranked 1st · PSU Faculty of Engineering",
+    organizer: "Engineering Institute of Thailand",
+    tags: ["Academic Excellence", "Computer Engineering"],
+    gradient: "from-amber-500 to-yellow-600",
+    icon: Medal,
   },
 ];
